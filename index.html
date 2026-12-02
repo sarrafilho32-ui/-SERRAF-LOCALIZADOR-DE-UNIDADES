@@ -2,17 +2,20 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Serraf | Localizador de Unidades</title>
+<title>Serraf | Localizador Comercial Completo</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 <style>
 :root{--blue:#0756a5;--blue2:#0b72c8;--navy:#082d52;--sky:#eaf4ff;--ink:#14283e;--muted:#63758a;--line:#d9e5f1;--bg:#f3f7fb;--white:#fff;--green:#16845b;--shadow:0 12px 32px #0a376012}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.5 Inter,Arial,sans-serif;color:var(--ink)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);font:15px/1.5 Inter,Arial,sans-serif;color:var(--ink)}
 header{background:linear-gradient(115deg,#062b50,#0756a5 62%,#1684cf);color:#fff;padding:25px 20px}
 .wrap{max-width:1080px;margin:auto}.brand{display:flex;align-items:center;gap:13px}.mark{width:48px;height:48px;border-radius:14px;background:#ffffff1c;border:1px solid #ffffff55;display:grid;place-items:center;font-size:26px;font-weight:900}.brand h1{font-size:23px;margin:0;letter-spacing:.2px}.brand p{margin:2px 0 0;color:#d8ebff;font-size:13px}
 main{max-width:1080px;margin:24px auto;padding:0 17px 50px}.intro{display:flex;justify-content:space-between;align-items:end;gap:15px;margin-bottom:18px}.intro h2{margin:0;font-size:23px}.intro p{margin:4px 0 0;color:var(--muted)}.pill{background:#e4f2ff;color:#0756a5;border-radius:99px;padding:6px 11px;font-weight:700;font-size:12px;white-space:nowrap}
 .panel{background:var(--white);border:1px solid var(--line);border-radius:17px;padding:21px;margin-bottom:17px;box-shadow:var(--shadow)}
-.panelhead{display:flex;align-items:center;gap:10px;margin-bottom:15px}.ico{width:36px;height:36px;border-radius:11px;background:var(--sky);color:var(--blue);display:grid;place-items:center;font-size:18px}.panel h3{margin:0;font-size:18px}.sub{color:var(--muted);font-size:13px;margin:3px 0 0}
+.panelhead{display:flex;align-items:center;gap:10px;margin-bottom:15px}.ico{width:36px;height:36px;border-radius:11px;background:var(--sky);color:var(--blue);display:grid;place-items:center;font-size:18px;flex:none}.panel h3{margin:0;font-size:18px}.sub{color:var(--muted);font-size:13px;margin:3px 0 0}
 label{display:block;font-weight:700;margin-bottom:7px;font-size:13px}input{width:100%;padding:13px 14px;border:1px solid #cbd9e7;border-radius:10px;font-size:16px;color:var(--ink);background:#fff;outline:none}input:focus{border-color:var(--blue2);box-shadow:0 0 0 3px #0b72c81c}
-.searchrow{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end}.searchrow-nearest{grid-template-columns:minmax(190px,1fr) minmax(210px,.9fr) auto}.field{min-width:0}
+.searchrow{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end}.searchrow-nearest{grid-template-columns:minmax(150px,1fr) 125px minmax(210px,.9fr) auto}.field{min-width:0}
 .nearest-preview{min-height:66px;padding:8px 10px;border:1px solid #d8e5ef;background:#f8fbff;border-radius:12px;display:grid;grid-template-columns:1.2fr .8fr 1fr;gap:8px;align-items:stretch;min-width:0}
 .nearest-part{min-width:0;display:flex;flex-direction:column;justify-content:center;gap:3px}
 .nearest-part+.nearest-part{border-left:1px solid #dce5ee;padding-left:9px}
@@ -32,7 +35,6 @@ button{border:0;border-radius:10px;padding:13px 17px;background:var(--blue);colo
 .unitfreight strong{font-size:14px;color:#c24141;white-space:nowrap}
 .unitfreight.missing{background:#fff7f7;border-color:#f2dddd}
 .unitfreight.missing strong{font-size:11px;color:#a65b5b}
-
 .unitsgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}.unitrow{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px}.unitrow strong{display:block}.unitrow small{color:var(--muted)}
 .settings{border-top:1px solid var(--line);padding-top:18px;margin-top:18px}.formgrid{display:grid;grid-template-columns:1.1fr 1fr auto;gap:10px;align-items:end}.helper{font-size:12px;color:var(--muted);margin-top:8px}
 .fee-total{font-size:21px;font-weight:800;color:#0756a5}.fee-detail{color:#63758a;font-size:13px}
@@ -40,22 +42,48 @@ button{border:0;border-radius:10px;padding:13px 17px;background:var(--blue);colo
 .empty{padding:20px;text-align:center;color:var(--muted);border:1px dashed #cbd9e7;border-radius:12px}
 footer{text-align:center;color:var(--muted);font-size:12px;padding:15px}
 @media(max-width:650px){header{padding:20px 16px}.brand h1{font-size:19px}.intro{display:block}.pill{display:inline-block;margin-top:10px}.searchrow,.searchrow-nearest,.formgrid{grid-template-columns:1fr}.searchrow button,.formgrid button{width:100%}.panel{padding:16px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.unit{padding:11px}.unitname{font-size:15px}}
-</style></head>
+.history-item{display:grid;grid-template-columns:1.2fr 1fr 1fr auto;gap:10px;align-items:center;padding:11px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:#fff;font-size:13px}
+.history-item strong{display:block;color:var(--ink)}
+.history-item small{color:var(--muted)}
+@media(max-width:650px){.history-item{grid-template-columns:1fr 1fr}.history-item .history-date{grid-column:1/-1}}
+#routeMap{height:390px;width:100%;border:1px solid var(--line);border-radius:13px;z-index:1}
+.map-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:9px}
+.map-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+.route-summary{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.route-chip{padding:8px 11px;background:#f4f9ff;border:1px solid #dcecff;border-radius:9px;font-size:13px}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+#units{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.tag{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:800;margin-left:4px}
+.tag.ok{background:#e3f6ec;color:#11663d}.tag.warn{background:#fff3dc;color:#8a5a00}
+.unitrow .secondary{padding:8px 11px;font-size:12px;white-space:nowrap}
+@media(max-width:650px){#routeMap{height:310px}.btnrow button{width:100%}}
+</style>
+</head>
 <body>
-<header><div class="wrap brand"><div class="mark">S</div><div><h1>SERRAF | LOCALIZADOR DE UNIDADES</h1><p>Proximidade, apoio logístico e atendimento comercial</p></div></div></header>
+<header><div class="wrap brand"><div class="mark">S</div><div><h1>SERRAF | LOCALIZADOR COMERCIAL</h1><p>Pesquisa de CEP, unidades, frete e histórico de consultas</p></div></div></header>
 <main>
-<div class="intro"><div><h2>Encontre a unidade mais próxima</h2><p>Informe o CEP do cliente para comparar as unidades Serraf.</p></div><span class="pill">26 unidades cadastradas</span></div>
+<div class="intro"><div><h2>Encontre a unidade mais próxima</h2><p>Informe o CEP do cliente para comparar as unidades Serraf.</p></div><span class="pill">26 unidades iniciais</span></div>
 
 <section class="panel">
  <div class="panelhead"><div class="ico">⌖</div><div><h3>Consultar CEP do cliente</h3><p class="sub">A busca identifica o endereço e estima a proximidade das unidades.</p></div></div>
- <div class="searchrow searchrow-nearest"><div class="field"><label for="cep">CEP do cliente</label><input id="cep" inputmode="numeric" maxlength="9" placeholder="Ex.: 19165-744"></div><div class="nearest-preview" id="nearestPreview" aria-live="polite">
+ <div class="searchrow searchrow-nearest"><div class="field"><label for="cep">CEP do cliente</label><input id="cep" inputmode="numeric" maxlength="9" placeholder="Ex.: 19165-744"></div><div class="field"><label for="num">Nº (opcional)</label><input id="num" maxlength="10" placeholder="Ex.: 120"></div><div class="nearest-preview" id="nearestPreview" aria-live="polite">
   <div class="nearest-part"><span class="nearest-label">CIDADE MAIS PRÓXIMA</span><strong id="nearestName">Aguardando CEP</strong><small>Unidade Serraf</small></div>
   <div class="nearest-part"><span class="nearest-label">DISTÂNCIA</span><strong id="nearestDistance">—</strong><small>em linha reta</small></div>
   <div class="nearest-part freight"><span class="nearest-label">FRETE APROXIMADO</span><strong id="nearestFreight">—</strong><small>valor estimado</small></div>
 </div><button id="go">Comparar unidades →</button></div>
- <p id="status" class="status" aria-live="polite">Digite um CEP com 8 números para iniciar a consulta.</p><div id="destination"></div><div id="result"></div>
+ <p id="status" class="status" aria-live="polite">Digite um CEP com 8 números para iniciar a consulta.</p><p class="helper">O número do cliente é opcional: com ele a localização fica mais precisa; sem ele, a pesquisa usa a rua/bairro do CEP e o resultado é aproximado.</p><div id="destination"></div><div id="result"></div>
 </section>
 
+<section class="panel" id="mapPanel">
+ <div class="panelhead"><div class="ico">🗺</div><div><h3>Mapa e rota até a unidade mais próxima</h3><p class="sub">Mostra o cliente, a unidade e a rota rodoviária estimada.</p></div></div>
+ <div id="mapEmpty" class="empty">O mapa aparece aqui depois que você consultar um CEP.</div>
+ <div id="routeSummary" class="route-summary" hidden></div>
+ <div id="routeMap" hidden></div>
+ <div id="mapLegend" class="map-legend" hidden>
+  <span><i class="map-dot" style="background:#d94841"></i>Cliente</span>
+  <span><i class="map-dot" style="background:#0756a5"></i>Unidade Serraf mais próxima</span>
+ </div>
+</section>
 
 <section class="panel" id="freightPanel">
  <div class="panelhead"><div class="ico">R$</div><div><h3>Tabela de frete por distância</h3><p class="sub">Cadastre uma taxa para cada faixa de quilômetros. O sistema aplica automaticamente a faixa da unidade mais próxima.</p></div></div>
@@ -86,9 +114,22 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:15px}
   <p class="helper">As unidades adicionadas ficam salvas neste navegador. Para disponibilizar para outros computadores, será necessário atualizar a base do site no GitHub.</p>
   <div id="customlist"></div>
  </div>
- <div class="notice"><b>Sobre a precisão:</b> as unidades originais usam referências geográficas aproximadas de seus municípios/regiões, não os endereços exatos das filiais. As novas unidades usam o CEP cadastrado para localizar o endereço informado. A distância exibida é em linha reta, não por rodovia. Estoque, frete e prazo precisam ser confirmados separadamente.</div>
+ <div class="notice"><b>Sobre os dados e a sincronização:</b> esta versão salva unidades adicionais, fretes e histórico no navegador utilizado. O backup permite transferir os dados manualmente. Para que todos os vendedores compartilhem automaticamente a mesma base em vários computadores, será necessário conectar este HTML a um banco de dados online com autenticação e permissões. <br><br><b>Sobre a precisão:</b> as unidades originais usam referências geográficas aproximadas de seus municípios/regiões, não os endereços exatos das filiais. As novas unidades usam o CEP cadastrado para localizar o endereço informado. A distância exibida é em linha reta, não por rodovia. Estoque, frete e prazo precisam ser confirmados separadamente.</div>
+</section>
+
+<section class="panel">
+ <div class="panelhead"><div class="ico">🕘</div><div><h3>Histórico de consultas e backup</h3><p class="sub" id="historyCount">0 consulta(s) registrada(s) — máximo de 100</p></div></div>
+ <div id="historyList" class="empty">As consultas aparecerão aqui depois da primeira pesquisa.</div>
+ <div class="btnrow">
+  <button id="exportData" class="secondary">⬇ Exportar backup</button>
+  <button id="importDataBtn" class="secondary">⬆ Importar backup</button>
+  <button id="clearHistory" class="danger">Apagar histórico</button>
+  <input id="importDataFile" type="file" accept="application/json,.json" hidden>
+ </div>
+ <p class="helper">O backup inclui unidades adicionadas, faixas de frete e histórico. Use-o para levar os dados para outro computador ou navegador.</p>
 </section>
 </main><footer>Serraf · Ferramenta auxiliar de localização comercial</footer>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
 const defaultUnits=[
 ["Aricanduva","Aricanduva, São Paulo, SP, Brasil"],["Barueri","Barueri, SP, Brasil"],["Brasilândia","Brasilândia, São Paulo, SP, Brasil"],
@@ -106,27 +147,76 @@ let lastComparedRows=[];
 const storageKey="serraf_custom_units_v1";
 let customUnits=[];
 try{customUnits=JSON.parse(localStorage.getItem(storageKey)||"[]");if(!Array.isArray(customUnits))customUnits=[];}catch(e){customUnits=[];}
-const allUnits=()=>defaultUnits.map(([name,query])=>({name,query,custom:false})).concat(customUnits.map(x=>({...x,custom:true})));
+const unitCepKey="serraf_unit_ceps_v1";
+let unitCeps={};
+try{unitCeps=JSON.parse(localStorage.getItem(unitCepKey)||"{}")||{};}catch(e){unitCeps={};}
+const allUnits=()=>defaultUnits.map(([name,query])=>({name,query,cep:unitCeps[name]||"",custom:false})).concat(customUnits.map(x=>({...x,custom:true})));
 const digits=x=>x.replace(/\D/g,"");
+function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
 function formatCep(el){let x=digits(el.value).slice(0,8);el.value=x.length>5?x.slice(0,5)+"-"+x.slice(5):x;}
 $("cep").addEventListener("input",()=>formatCep($("cep")));
 $("newcep").addEventListener("input",()=>formatCep($("newcep")));
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function renderUnits(){
- $("units").innerHTML=allUnits().map(x=>`<div class="unitrow"><span><strong>${escapeHtml(x.name)}</strong><small>${x.custom?"Unidade adicionada · CEP "+escapeHtml(x.cep):"Unidade Serraf"}</small></span>${x.custom?'<span class="rank">NOVA</span>':""}</div>`).join("");
+ const list=allUnits(),withCep=list.filter(x=>x.cep).length;
+ $("units").innerHTML=`<div style="grid-column:1/-1;font-size:13px;color:var(--muted)"><b>${withCep} de ${list.length}</b> unidades com CEP cadastrado. As demais usam uma referência aproximada da cidade/bairro. Clique em "+ CEP" para cadastrar.</div>`+list.map(x=>`<div class="unitrow"><span><strong>${escapeHtml(x.name)}</strong><small>${x.cep?"CEP "+escapeHtml(x.cep):"Referência aproximada · sem CEP"}${x.custom?" · NOVA":""}</small></span>${x.custom?"":`<button class="secondary" data-setcep="${escapeHtml(x.name)}">${x.cep?"Editar CEP":"+ CEP"}</button>`}</div>`).join("");
+ document.querySelectorAll("[data-setcep]").forEach(b=>b.addEventListener("click",()=>setUnitCep(b.dataset.setcep)));
  $("customlist").innerHTML=customUnits.length?'<div style="margin-top:13px"><b style="font-size:13px">Unidades adicionadas neste navegador</b><div class="unitsgrid" style="margin-top:8px">'+customUnits.map((x,i)=>`<div class="unitrow"><span><strong>${escapeHtml(x.name)}</strong><small>CEP ${escapeHtml(x.cep)}</small></span><button class="danger" data-remove="${i}" title="Excluir unidade">Excluir</button></div>`).join("")+'</div></div>':'';
  document.querySelectorAll("[data-remove]").forEach(b=>b.addEventListener("click",()=>{customUnits.splice(Number(b.dataset.remove),1);saveCustom();renderUnits();}));
 }
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function saveCustom(){localStorage.setItem(storageKey,JSON.stringify(customUnits));}
+async function setUnitCep(name){
+ const input=prompt("CEP da unidade "+name+" (deixe em branco para remover):",unitCeps[name]||"");
+ if(input===null)return;
+ const c=digits(input);
+ if(!c){delete unitCeps[name];lsSet(unitCepKey,JSON.stringify(unitCeps));renderUnits();$("status").textContent="CEP removido; "+name+" volta a usar a referência aproximada.";return;}
+ if(c.length!==8){$("status").textContent="CEP inválido. Digite 8 números.";return;}
+ try{
+  $("status").textContent="Validando o CEP da unidade...";
+  const d=await viaCep(c);
+  unitCeps[name]=c.slice(0,5)+"-"+c.slice(5);
+  lsSet(unitCepKey,JSON.stringify(unitCeps));renderUnits();
+  $("status").textContent="CEP da unidade "+name+" salvo ("+[d.logradouro,d.bairro,d.localidade].filter(Boolean).join(", ")+").";
+ }catch(e){$("status").textContent=e.message;}
+}
+function saveCustom(){lsSet(storageKey,JSON.stringify(customUnits));}
 async function viaCep(cep){const r=await fetch("https://viacep.com.br/ws/"+digits(cep)+"/json/");if(!r.ok)throw Error("Não foi possível consultar o ViaCEP.");const d=await r.json();if(d.erro)throw Error("CEP não encontrado: "+cep);return d;}
+let lastGeoAt=0;
 async function geocode(q){
- const url="https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=br&q="+encodeURIComponent(q);
+ const wait=1100-(Date.now()-lastGeoAt);if(wait>0)await new Promise(r=>setTimeout(r,wait));
+ lastGeoAt=Date.now();
+ const url="https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&addressdetails=1&countrycodes=br&q="+encodeURIComponent(q);
  const r=await fetch(url);if(!r.ok)throw Error("Serviço de mapas indisponível (HTTP "+r.status+").");
  const data=await r.json();if(!data.length)throw Error("Não foi possível localizar "+q+".");
- return {lat:+data[0].lat,lon:+data[0].lon};
+ return {lat:+data[0].lat,lon:+data[0].lon,house:!!(data[0].address&&data[0].address.house_number)};
+}
+const levelLabel={exata:"Localização exata (com número)",rua:"Localização aproximada pela rua do CEP",bairro:"Localização aproximada pelo bairro",cidade:"Localização aproximada pela cidade"};
+function addressQueries(d,num){
+ const q=[],city=d.localidade,uf=d.uf,j=a=>a.filter(Boolean).join(", ");
+ if(num&&d.logradouro)q.push({level:"numero",text:j([d.logradouro+", "+num,city,uf,"Brasil"])});
+ if(d.logradouro){q.push({level:"rua",text:j([d.logradouro,d.bairro,city,uf,"Brasil"])});q.push({level:"rua",text:j([d.logradouro,city,uf,"Brasil"])});}
+ if(d.bairro)q.push({level:"bairro",text:j([d.bairro,city,uf,"Brasil"])});
+ q.push({level:"cidade",text:j([city,uf,"Brasil"])});
+ return q;
+}
+async function geocodeFirst(queries){
+ let lastErr=null;
+ for(const q of queries){
+  try{
+   const c=await geocode(q.text);
+   let level=q.level;if(level==="numero")level=c.house?"exata":"rua";
+   return {coords:c,level,text:q.text};
+  }catch(e){lastErr=e;if(/HTTP/.test(e.message))throw e;}
+ }
+ throw lastErr||Error("Não foi possível localizar o endereço.");
 }
 function km(a,b){const rad=x=>x*Math.PI/180,dl=rad(b.lat-a.lat),dn=rad(b.lon-a.lon),v=Math.sin(dl/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dn/2)**2;return 6371*2*Math.atan2(Math.sqrt(v),Math.sqrt(1-v));}
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* Cache de coordenadas das unidades (acelera as próximas consultas) */
+const geoCacheKey="serraf_geo_cache_v1";
+let geoCache={};
+try{geoCache=JSON.parse(localStorage.getItem(geoCacheKey)||"{}")||{};}catch(e){geoCache={};}
+
 $("add").onclick=async()=>{
  const name=$("newcity").value.trim(),cep=digits($("newcep").value);
  if(!name||cep.length!==8){$("status").textContent="Preencha a cidade e um CEP válido para cadastrar a unidade.";return;}
@@ -141,40 +231,69 @@ $("add").onclick=async()=>{
   $("status").textContent="Unidade "+label+" adicionada com sucesso.";
  }catch(e){$("status").textContent=e.message;}finally{btn.disabled=false;}
 };
+
 $("go").onclick=async()=>{
- const cep=digits($("cep").value);if(cep.length!==8){$("status").textContent="Digite um CEP válido com 8 números.";return;}
- const btn=$("go");btn.disabled=true;$("result").innerHTML="";$("destination").innerHTML="";$("nearestName").textContent="Calculando...";$("nearestDistance").textContent="Aguarde a comparação";
+ const cep=digits($("cep").value),num=$("num").value.trim();
+ if(cep.length!==8){$("status").textContent="Digite um CEP válido com 8 números.";return;}
+ const btn=$("go");btn.disabled=true;$("result").innerHTML="";$("destination").innerHTML="";
+ $("nearestName").textContent="Calculando...";$("nearestDistance").textContent="Aguarde";$("nearestFreight").textContent="—";
  try{
   $("status").textContent="Consultando CEP do cliente...";
-  const v=await viaCep(cep),address=[v.logradouro,v.bairro,v.localidade,v.uf,"Brasil"].filter(Boolean).join(", ");
-  $("destination").innerHTML=`<div class="destination"><b>Destino:</b> ${escapeHtml(address)} · CEP ${escapeHtml(v.cep)}</div>`;
-  $("status").textContent="Calculando proximidade das unidades. A primeira consulta pode levar um pouco mais...";
-  const dest=await geocode(address),cache=new Map(),rows=[];
-  for(const unit of allUnits()){
-   const key=unit.custom?"cep:"+digits(unit.cep):"city:"+unit.query;
-   if(!cache.has(key)){
-    if(unit.custom){const u=await viaCep(unit.cep);const q=[u.logradouro,u.bairro,u.localidade,u.uf,"Brasil"].filter(Boolean).join(", ");cache.set(key,await geocode(q));}
-    else cache.set(key,await geocode(unit.query));
-    await pause(1100);
+  const v=await viaCep(cep);
+  const address=[(num&&v.logradouro)?v.logradouro+", "+num:v.logradouro,v.bairro,v.localidade,v.uf,"Brasil"].filter(Boolean).join(", ");
+  $("status").textContent="Localizando o endereço do cliente...";
+  const found=await geocodeFirst(addressQueries(v,num));
+  const dest=found.coords,exact=found.level==="exata";
+  $("destination").innerHTML=`<div class="destination"><b>Destino:</b> ${escapeHtml(address)} · CEP ${escapeHtml(v.cep)} ${exact?'<span class="tag ok">Localização exata</span>':'<span class="tag warn">Localização aproximada</span>'}${exact?"":'<div class="fee-detail" style="margin-top:4px">'+escapeHtml(levelLabel[found.level])+(num?" — o número não foi encontrado no mapa.":" — informe o número do cliente para mais precisão.")+'</div>'}</div>`;
+  const rows=[],units=allUnits(),local=new Map();
+  let done=0;
+  for(const unit of units){
+   done++;
+   const key=unit.cep?"cep:"+digits(unit.cep):"city:"+unit.query;
+   if(!local.has(key)){
+    let entry=geoCache[key];
+    if(!entry||typeof entry.lat!=="number"){
+     $("status").textContent="Calculando proximidade das unidades ("+done+"/"+units.length+")... a primeira consulta pode levar cerca de 30 segundos.";
+     if(unit.cep){const u=await viaCep(unit.cep);const r=await geocodeFirst(addressQueries(u,""));entry={lat:r.coords.lat,lon:r.coords.lon,addr:r.text};}
+     else{const c=await geocode(unit.query);entry={lat:c.lat,lon:c.lon,addr:unit.query};}
+     geoCache[key]=entry;lsSet(geoCacheKey,JSON.stringify(geoCache));
+    }
+    local.set(key,entry);
    }
-   rows.push({name:unit.name,km:km(dest,cache.get(key)),custom:unit.custom});
+   const e=local.get(key);
+   rows.push({name:unit.name,km:km(dest,e),custom:unit.custom,coords:{lat:e.lat,lon:e.lon},address:e.addr||unit.query});
   }
   rows.sort((a,b)=>a.km-b.km);lastComparedRows=rows;
-  $("nearestName").textContent=rows[0].name;
-  $("nearestDistance").textContent=rows[0].km.toFixed(1)+" km · mais próxima";
-  applyFreight(rows[0].km);
-  $("result").innerHTML=`<div class="resulthead"><h4>Unidades mais próximas</h4><span class="pill">${rows.length} unidades comparadas</span></div><div class="grid">${rows.slice(0,10).map((x,i)=>`<div class="unit ${i===0?"best":""}"><div class="rank">${i===0?"★ MAIS PRÓXIMA":(i+1)+"ª OPÇÃO"}${x.custom?" · NOVA":""}</div><div class="unitname">${escapeHtml(x.name)}</div><div class="distance">${x.km.toFixed(1)} <small>km</small></div><div class="unitmeta">Distância aproximada em linha reta</div>${freightBadge(x.km)}</div>`).join("")}</div>`;
+  const best=rows[0];
+  $("nearestName").textContent=best.name;
+  $("nearestDistance").textContent=best.km.toFixed(1)+" km · mais próxima";
+  applyFreight(best.km);
+  renderResultGrid();
   $("status").textContent="Comparação concluída. Confira os endereços e confirme estoque, frete e prazo com a unidade.";
- }catch(e){$("status").textContent=e.message+" Confira a conexão e tente novamente.";}finally{btn.disabled=false;}
+  const match=findFreightRange(best.km);
+  saveSearchRecord({
+   cep:v.cep||cep,
+   city:[(num&&v.logradouro)?v.logradouro+", "+num:v.logradouro,v.bairro,v.localidade,v.uf].filter(Boolean).join(", ")+" · "+(exact?"exata":"aproximada"),
+   unit:best.name,
+   distance:best.km.toFixed(1)+" km",
+   freight:match?brl(match.price):"Frete não cadastrado",
+   date:new Date().toLocaleString("pt-BR")
+  });
+  drawClientRoute(dest,best.coords,best.name,address,best.address);
+ }catch(e){
+  $("nearestName").textContent="Aguardando CEP";$("nearestDistance").textContent="—";$("nearestFreight").textContent="—";
+  $("status").textContent=e.message+" Confira a conexão e tente novamente.";
+ }finally{btn.disabled=false;}
 };
 
+/* ===== Frete ===== */
 const freightKey="serraf_freight_ranges_v1";
 let freightRanges=[];
 try{freightRanges=JSON.parse(localStorage.getItem(freightKey)||"null")||[
  {from:0,to:100,price:25},{from:100,to:200,price:40},{from:200,to:300,price:55},{from:300,to:400,price:70},{from:400,to:500,price:85}
  ];}catch(e){freightRanges=[{from:0,to:100,price:25},{from:100,to:200,price:40},{from:200,to:300,price:55}];}
 const brl=n=>Number(n).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
-function saveFreight(){localStorage.setItem(freightKey,JSON.stringify(freightRanges));}
+function saveFreight(){lsSet(freightKey,JSON.stringify(freightRanges));}
 function renderFreight(){
  freightRanges.sort((a,b)=>a.from-b.from);
  $("freightRanges").innerHTML=freightRanges.length?freightRanges.map((r,i)=>`<div class="unitrow" style="margin-bottom:7px"><span><strong>${r.from} a ${r.to} km</strong><small>Taxa cadastrada: ${brl(r.price)}</small></span><button class="danger" data-freight-remove="${i}">Excluir</button></div>`).join(""):'<div class="empty">Nenhuma faixa cadastrada. Adicione uma faixa para calcular o frete.</div>';
@@ -196,17 +315,132 @@ function freightBadge(distance){
     ? `<div class="unitfreight"><span>FRETE APROXIMADO</span><strong>${brl(match.price)}</strong></div>`
     : `<div class="unitfreight missing"><span>FRETE APROXIMADO</span><strong>Não cadastrado</strong></div>`;
 }
-function refreshResultFreight(){
+function renderResultGrid(){
   if(!lastComparedRows.length)return;
   $("result").innerHTML=`<div class="resulthead"><h4>Unidades mais próximas</h4><span class="pill">${lastComparedRows.length} unidades comparadas</span></div><div class="grid">${lastComparedRows.slice(0,10).map((x,i)=>`<div class="unit ${i===0?"best":""}"><div class="rank">${i===0?"★ MAIS PRÓXIMA":(i+1)+"ª OPÇÃO"}${x.custom?" · NOVA":""}</div><div class="unitname">${escapeHtml(x.name)}</div><div class="distance">${x.km.toFixed(1)} <small>km</small></div><div class="unitmeta">Distância aproximada em linha reta</div>${freightBadge(x.km)}</div>`).join("")}</div>`;
 }
+function refreshResultFreight(){
+  if(!lastComparedRows.length)return;
+  renderResultGrid();
+  applyFreight(lastComparedRows[0].km);
+}
 function applyFreight(distance){
  const match=findFreightRange(distance);
- if(match){$("freightApplied").innerHTML=`<b>Frete estimado:</b> <span class="fee-total">${brl(match.price)}</span><div class="fee-detail">Faixa aplicada: ${match.from} a ${match.to} km · Unidade mais próxima a ${distance.toFixed(1)} km</div>`;}
- else{$("freightApplied").innerHTML=`<b>Frete estimado:</b> <span style="color:#b45309">faixa não cadastrada</span><div class="fee-detail">Cadastre uma faixa que inclua ${distance.toFixed(1)} km.</div>`;}
+ if(match){
+  $("freightApplied").innerHTML=`<b>Frete estimado:</b> <span class="fee-total">${brl(match.price)}</span><div class="fee-detail">Faixa aplicada: ${match.from} a ${match.to} km · Unidade mais próxima a ${distance.toFixed(1)} km</div>`;
+  $("nearestFreight").textContent=brl(match.price);
+ }else{
+  $("freightApplied").innerHTML=`<b>Frete estimado:</b> <span style="color:#b45309">faixa não cadastrada</span><div class="fee-detail">Cadastre uma faixa que inclua ${distance.toFixed(1)} km.</div>`;
+  $("nearestFreight").textContent="Não cadastrado";
+ }
 }
-$("cep").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("go").click();}});
+
+/* ===== Mapa ===== */
+let routeMap=null, routeMarkers=[], routeLine=null;
+function clearMapLayers(){
+  if(!routeMap)return;
+  routeMarkers.forEach(m=>routeMap.removeLayer(m));routeMarkers=[];
+  if(routeLine){routeMap.removeLayer(routeLine);routeLine=null;}
+}
+function initRouteMap(){
+  if(routeMap||!window.L)return;
+  routeMap=L.map("routeMap");
+  L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",{
+    maxZoom:19,subdomains:"abcd",attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
+  }).addTo(routeMap);
+}
+async function drawClientRoute(client,unit,unitName,clientAddress,unitAddress){
+  if(!window.L){$("mapEmpty").hidden=false;$("mapEmpty").textContent="Não foi possível carregar o mapa. Verifique sua conexão.";return;}
+  $("mapEmpty").hidden=true;$("routeMap").hidden=false;$("mapLegend").hidden=false;
+  initRouteMap();
+  clearMapLayers();
+  const clientIcon=L.divIcon({className:"",html:'<div style="background:#d94841;border:3px solid white;border-radius:50%;width:20px;height:20px;box-shadow:0 1px 6px #0006"></div>',iconSize:[20,20],iconAnchor:[10,10]});
+  const unitIcon=L.divIcon({className:"",html:'<div style="background:#0756a5;border:3px solid white;border-radius:50%;width:20px;height:20px;box-shadow:0 1px 6px #0006"></div>',iconSize:[20,20],iconAnchor:[10,10]});
+  routeMarkers.push(L.marker([client.lat,client.lon],{icon:clientIcon}).addTo(routeMap).bindPopup("<b>Cliente</b><br>"+escapeHtml(clientAddress)));
+  routeMarkers.push(L.marker([unit.lat,unit.lon],{icon:unitIcon}).addTo(routeMap).bindPopup("<b>"+escapeHtml(unitName)+"</b><br>"+escapeHtml(unitAddress)));
+  routeMap.fitBounds(L.latLngBounds([[client.lat,client.lon],[unit.lat,unit.lon]]),{padding:[35,35]});
+  $("routeSummary").hidden=false;
+  $("routeSummary").innerHTML='<span class="route-chip"><b>Origem:</b> '+escapeHtml(clientAddress)+'</span><span class="route-chip"><b>Destino:</b> '+escapeHtml(unitName)+'</span><span class="route-chip" id="roadRouteInfo">Calculando rota rodoviária...</span>';
+  try{
+    const url="https://router.project-osrm.org/route/v1/driving/"+client.lon+","+client.lat+";"+unit.lon+","+unit.lat+"?overview=full&geometries=geojson";
+    const response=await fetch(url);
+    if(!response.ok)throw Error("Rota indisponível");
+    const data=await response.json();
+    if(data.code!=="Ok"||!data.routes||!data.routes.length)throw Error("Rota não encontrada");
+    const route=data.routes[0],coords=route.geometry.coordinates.map(c=>[c[1],c[0]]);
+    routeLine=L.polyline(coords,{color:"#0756a5",weight:5,opacity:.85}).addTo(routeMap);
+    routeMap.fitBounds(routeLine.getBounds(),{padding:[35,35]});
+    $("roadRouteInfo").innerHTML="<b>Rota:</b> "+(route.distance/1000).toFixed(1)+" km · "+Math.round(route.duration/60)+" min (estimativa)";
+  }catch(e){
+    $("roadRouteInfo").innerHTML="<b>Rota:</b> não disponível agora; exibindo os pontos no mapa.";
+    routeLine=L.polyline([[client.lat,client.lon],[unit.lat,unit.lon]],{color:"#0756a5",weight:3,dashArray:"7 8",opacity:.65}).addTo(routeMap);
+  }
+  setTimeout(()=>routeMap.invalidateSize(),150);
+}
+
+/* ===== Histórico e backup ===== */
+const historyKey="serraf_search_history_v1";
+let searchHistory=[];
+try{searchHistory=JSON.parse(localStorage.getItem(historyKey)||"[]");if(!Array.isArray(searchHistory))searchHistory=[];}catch(e){searchHistory=[];}
+function saveHistory(){
+  lsSet(historyKey,JSON.stringify(searchHistory.slice(0,100)));
+  renderHistory();
+}
+function renderHistory(){
+  const count=$("historyCount"),list=$("historyList");
+  count.textContent=searchHistory.length+" consulta(s) registrada(s) — máximo de 100";
+  if(!searchHistory.length){list.className="empty";list.textContent="As consultas aparecerão aqui depois da primeira pesquisa.";return;}
+  list.className="";
+  list.innerHTML=searchHistory.slice(0,30).map(h=>`
+    <div class="history-item">
+      <div><strong>${escapeHtml(h.cep||"CEP não informado")}</strong><small>${escapeHtml(h.city||"Endereço não identificado")}</small></div>
+      <div><strong>${escapeHtml(h.unit||"—")}</strong><small>Unidade mais próxima</small></div>
+      <div><strong>${escapeHtml(h.distance||"—")}</strong><small>${escapeHtml(h.freight||"Frete não cadastrado")}</small></div>
+      <div class="history-date"><small>${escapeHtml(h.date||"")}</small></div>
+    </div>`).join("");
+}
+function saveSearchRecord(record){
+  searchHistory.unshift(record);
+  searchHistory=searchHistory.slice(0,100);
+  saveHistory();
+}
+function exportBackup(){
+  const data={app:"Serraf Localizador Comercial",exportedAt:new Date().toISOString(),customUnits,freightRanges,searchHistory,unitCeps};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;a.download="backup-serraf-localizador.json";a.click();
+  URL.revokeObjectURL(url);
+  $("status").textContent="Backup exportado. Guarde o arquivo em local seguro.";
+}
+function importBackup(file){
+  const reader=new FileReader();
+  reader.onload=()=>{
+    try{
+      const data=JSON.parse(reader.result);
+      if(!data||!Array.isArray(data.customUnits)||!Array.isArray(data.freightRanges))throw Error("Arquivo de backup inválido.");
+      customUnits=data.customUnits;
+      freightRanges=data.freightRanges;
+      searchHistory=Array.isArray(data.searchHistory)?data.searchHistory:[];
+      unitCeps=(data.unitCeps&&typeof data.unitCeps==="object")?data.unitCeps:{};lsSet(unitCepKey,JSON.stringify(unitCeps));
+      saveCustom();saveFreight();saveHistory();renderUnits();renderFreight();refreshResultFreight();
+      $("status").textContent="Backup importado com sucesso neste navegador.";
+    }catch(e){$("status").textContent=e.message||"Não foi possível importar o backup.";}
+  };
+  reader.readAsText(file);
+}
+$("exportData").addEventListener("click",exportBackup);
+$("importDataBtn").addEventListener("click",()=>$("importDataFile").click());
+$("importDataFile").addEventListener("change",e=>{if(e.target.files[0])importBackup(e.target.files[0]);e.target.value="";});
+$("clearHistory").addEventListener("click",()=>{
+  if(confirm("Deseja realmente apagar o histórico de consultas deste navegador?")){
+    searchHistory=[];saveHistory();$("status").textContent="Histórico apagado.";
+  }
+});
+
+["cep","num"].forEach(id=>$(id).addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("go").click();}}));
 renderFreight();
+renderHistory();
 $("freightApplied").innerHTML="<b>Frete estimado:</b> aguardando consulta de CEP.";
 $("nearestFreight").textContent="—";
 renderUnits();
