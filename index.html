@@ -345,9 +345,19 @@ function clearMapLayers(){
 function initRouteMap(){
   if(routeMap||!window.L)return;
   routeMap=L.map("routeMap");
-  L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",{
-    maxZoom:19,subdomains:"abcd",attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
+  const osm=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{
+    maxZoom:19,referrerPolicy:"origin",attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
   }).addTo(routeMap);
+  let tileErrors=0;
+  osm.on("tileerror",()=>{
+    tileErrors++;
+    if(tileErrors===3){
+      routeMap.removeLayer(osm);
+      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",{
+        maxZoom:19,attribution:'Tiles &copy; Esri'
+      }).addTo(routeMap);
+    }
+  });
 }
 async function drawClientRoute(client,unit,unitName,clientAddress,unitAddress){
   if(!window.L){$("mapEmpty").hidden=false;$("mapEmpty").textContent="Não foi possível carregar o mapa. Verifique sua conexão.";return;}
