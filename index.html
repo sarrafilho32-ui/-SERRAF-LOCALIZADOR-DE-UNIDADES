@@ -20,7 +20,7 @@ label{display:block;font-weight:700;margin-bottom:7px;font-size:13px}input{width
 .nearest-part{min-width:0;display:flex;flex-direction:column;justify-content:center;gap:3px}
 .nearest-part+.nearest-part{border-left:1px solid #dce5ee;padding-left:9px}
 .nearest-label{font-size:9px;letter-spacing:.45px;font-weight:800;color:#63758a;line-height:1.2}
-.nearest-preview strong{font-size:13px;color:#11663d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nearest-preview strong{font-size:13px;color:#11663d;line-height:1.2;overflow-wrap:anywhere}
 .nearest-preview small{font-size:11px;color:#63758a;line-height:1.2}
 .nearest-part.freight{background:#fff0f0;border:1px solid #f1cccc;border-radius:8px;padding:5px 7px}
 .nearest-part.freight .nearest-label{color:#ad4141}
@@ -137,37 +137,37 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:15px}
  </div>
  <p class="helper">O backup inclui unidades adicionadas, CEPs editados, faixas de frete e histórico. Use-o para levar os dados para outro computador ou navegador.</p>
 </section>
-</main><footer>Serraf · Ferramenta auxiliar de localização comercial · versão 03/12/2026 d (menor trajeto por estrada)</footer>
+</main><footer>Serraf · Ferramenta auxiliar de localização comercial · versão 04/12/2026 c (nomes Serraf | Loja)</footer>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
 /* Unidades Serraf: [nome, rua, número, cidade, CEP, CEP confirmado no site da Serraf?] */
 const defaultUnits=[
-["Matriz – Casa Verde","Av. José de Brito de Freitas","132","São Paulo","02552-000",1],
-["Aricanduva","Av. Itaquera","270","São Paulo","03450-000",1],
-["Brasilândia","Av. Dep. Cantídio Sampaio","4960","São Paulo","02860-000",0],
-["Campo Limpo","Av. Carlos Lacerda","1051","São Paulo","05789-001",1],
-["Barueri","Av. Presidente Washington Luís","115","Barueri","06434-010",1],
-["Campinas","R. Dr. Fernão Pompeu de Camargo","2171","Campinas","13040-010",1],
-["Caraguatatuba","Av. Rio Branco","1741","Caraguatatuba","11665-640",1],
-["Guarulhos – Bela Vista","Av. Martins Júnior","448","Guarulhos","07141-000",1],
-["Guarulhos – Pimentas","Av. Santana do Mundaú","708","Guarulhos","07242-190",1],
-["Itaquaquecetuba","Largo Monumental","3489","Itaquaquecetuba","08599-515",1],
-["Jundiaí","R. Tibiriçá","150","Jundiaí","13202-660",1],
-["Leme","R. Major Arthur Franco Mourão","346","Leme","13611-490",1],
-["Marília","Av. Castro Alves","691","Marília","17506-000",1],
-["Osasco – Pestana","Av. General Pedro Pinho","790","Osasco","06122-160",1],
-["Osasco – Santo Antônio","Av. João de Andrade","315","Osasco","06132-000",1],
-["Piracicaba","Av. 31 de Março","871","Piracicaba","13424-300",1],
-["Presidente Prudente","R. José Morandi Júnior","122","Presidente Prudente","19013-150",1],
-["Ribeirão Preto","R. São Paulo","1788","Ribeirão Preto","14085-010",1],
-["São Bernardo do Campo","R. dos Vianas","410","São Bernardo do Campo","09760-000",1],
-["São José do Rio Preto","Av. Nossa Senhora da Paz","220","São José do Rio Preto","15055-500",1],
-["São José dos Campos – Chác. Reunidas","R. Lagoa Santa","430","São José dos Campos","12238-340",1],
-["São José dos Campos – Jd. São Dimas","R. Paraibuna","1040","São José dos Campos","12245-020",1],
-["Sorocaba – Jd. Leocádia","R. Cabreúva","484","Sorocaba","18085-340",1],
-["Sorocaba – Jd. Planalto","Av. Ipanema","2645","Sorocaba","18070-631",1],
-["Suzano","Av. Água Branca","6","Suzano","08676-150",1],
-["Tatuí","Av. Vice-Prefeito Pompeo Reali","1497","Tatuí","18279-000",1]
+["Serraf | Loja Casa Verde (Matriz)","Av. José de Brito de Freitas","132","São Paulo","02552-000",1],
+["Serraf | Loja Aricanduva","Av. Itaquera","270","São Paulo","03450-000",1],
+["Serraf | Loja Brasilândia","Av. Dep. Cantídio Sampaio","4960","São Paulo","02860-000",0],
+["Serraf | Loja Campo Limpo","Av. Carlos Lacerda","1051","São Paulo","05789-001",1],
+["Serraf | Loja Barueri","Av. Presidente Washington Luís","115","Barueri","06434-010",1],
+["Serraf | Loja Campinas","R. Dr. Fernão Pompeu de Camargo","2171","Campinas","13040-010",1],
+["Serraf | Loja Caraguatatuba","Av. Rio Branco","1741","Caraguatatuba","11665-640",1],
+["Serraf | Loja Guarulhos – Bela Vista","Av. Martins Júnior","448","Guarulhos","07141-000",1],
+["Serraf | Loja Guarulhos – Pimentas","Av. Santana do Mundaú","708","Guarulhos","07242-190",1],
+["Serraf | Loja Itaquaquecetuba","Largo Monumental","3489","Itaquaquecetuba","08599-515",1],
+["Serraf | Loja Jundiaí","R. Tibiriçá","150","Jundiaí","13202-660",1],
+["Serraf | Loja Leme","R. Major Arthur Franco Mourão","346","Leme","13611-490",1],
+["Serraf | Loja Marília","Av. Castro Alves","691","Marília","17506-000",1],
+["Serraf | Loja Osasco I","Av. João de Andrade","315","Osasco","06132-000",1],
+["Serraf | Loja Osasco II","Av. General Pedro Pinho","790","Osasco","06122-160",1],
+["Serraf | Loja Piracicaba","Av. 31 de Março","871","Piracicaba","13424-300",1],
+["Serraf | Loja Presidente Prudente","R. José Morandi Júnior","122","Presidente Prudente","19013-150",1],
+["Serraf | Loja Ribeirão Preto","R. São Paulo","1788","Ribeirão Preto","14085-010",1],
+["Serraf | Loja São Bernardo do Campo","R. dos Vianas","410","São Bernardo do Campo","09760-000",1],
+["Serraf | Loja São José do Rio Preto","Av. Nossa Senhora da Paz","220","São José do Rio Preto","15055-500",1],
+["Serraf | Loja São José dos Campos I","R. Lagoa Santa","430","São José dos Campos","12238-340",1],
+["Serraf | Loja São José dos Campos II","R. Paraibuna","1040","São José dos Campos","12245-020",1],
+["Serraf | Loja Sorocaba I","R. Cabreúva","484","Sorocaba","18085-340",1],
+["Serraf | Loja Sorocaba II","Av. Ipanema","2645","Sorocaba","18070-631",1],
+["Serraf | Loja Suzano","Av. Água Branca","6","Suzano","08676-150",1],
+["Serraf | Loja Tatuí","Av. Vice-Prefeito Pompeo Reali","1497","Tatuí","18279-000",1]
 ].map(([name,street,num,city,cep,conf])=>({name,street,num,city,cep,conf:!!conf}));
 
 const $=id=>document.getElementById(id);
@@ -178,6 +178,12 @@ try{customUnits=JSON.parse(localStorage.getItem(storageKey)||"[]");if(!Array.isA
 const unitCepKey="serraf_unit_ceps_v2";
 let unitCeps={};
 try{unitCeps=JSON.parse(localStorage.getItem(unitCepKey)||"{}")||{};}catch(e){unitCeps={};}
+(function(){
+ const ren={"Matriz – Casa Verde":"Serraf | Loja Casa Verde (Matriz)","Matriz":"Serraf | Loja Casa Verde (Matriz)","Aricanduva":"Serraf | Loja Aricanduva","Brasilândia":"Serraf | Loja Brasilândia","Campo Limpo":"Serraf | Loja Campo Limpo","Barueri":"Serraf | Loja Barueri","Campinas":"Serraf | Loja Campinas","Caraguatatuba":"Serraf | Loja Caraguatatuba","Guarulhos – Bela Vista":"Serraf | Loja Guarulhos – Bela Vista","Guarulhos":"Serraf | Loja Guarulhos – Pimentas","Guarulhos – Pimentas":"Serraf | Loja Guarulhos – Pimentas","Itaquaquecetuba":"Serraf | Loja Itaquaquecetuba","Jundiaí":"Serraf | Loja Jundiaí","Leme":"Serraf | Loja Leme","Marília":"Serraf | Loja Marília","Osasco I – Santo Antônio":"Serraf | Loja Osasco I","Osasco I":"Serraf | Loja Osasco I","Osasco II – Pestana":"Serraf | Loja Osasco II","Osasco II":"Serraf | Loja Osasco II","Piracicaba":"Serraf | Loja Piracicaba","Presidente Prudente":"Serraf | Loja Presidente Prudente","Ribeirão Preto":"Serraf | Loja Ribeirão Preto","São Bernardo do Campo":"Serraf | Loja São Bernardo do Campo","São José do Rio Preto":"Serraf | Loja São José do Rio Preto","São José dos Campos I – Chác. Reunidas":"Serraf | Loja São José dos Campos I","São José dos Campos I":"Serraf | Loja São José dos Campos I","São José dos Campos II – Jd. São Dimas":"Serraf | Loja São José dos Campos II","São José dos Campos II":"Serraf | Loja São José dos Campos II","Sorocaba I – Jd. Leocádia":"Serraf | Loja Sorocaba I","Sorocaba I":"Serraf | Loja Sorocaba I","Sorocaba II – Jd. Planalto":"Serraf | Loja Sorocaba II","Sorocaba II":"Serraf | Loja Sorocaba II","Suzano":"Serraf | Loja Suzano","Tatuí":"Serraf | Loja Tatuí","Osasco 1 – Santo Antônio":"Serraf | Loja Osasco I","Osasco 2 – Pestana":"Serraf | Loja Osasco II","São José dos Campos 1 – Chác. Reunidas":"Serraf | Loja São José dos Campos I","São José dos Campos 2 – Jd. São Dimas":"Serraf | Loja São José dos Campos II","Sorocaba 1 – Jd. Leocádia":"Serraf | Loja Sorocaba I","Sorocaba 2 – Jd. Planalto":"Serraf | Loja Sorocaba II","Osasco – Pestana":"Serraf | Loja Osasco II","Osasco – Santo Antônio":"Serraf | Loja Osasco I","São José dos Campos – Chác. Reunidas":"Serraf | Loja São José dos Campos I","São José dos Campos – Jd. São Dimas":"Serraf | Loja São José dos Campos II","Sorocaba – Jd. Leocádia":"Serraf | Loja Sorocaba I","Sorocaba – Jd. Planalto":"Serraf | Loja Sorocaba II"};
+ let ch=false;
+ Object.keys(ren).forEach(o=>{if(unitCeps[o]){if(!unitCeps[ren[o]])unitCeps[ren[o]]=unitCeps[o];delete unitCeps[o];ch=true;}});
+ if(ch)lsSet(unitCepKey,JSON.stringify(unitCeps));
+})();
 const allUnits=()=>defaultUnits.map(d=>({...d,defaultCep:d.cep,cep:unitCeps[d.name]||d.cep,overridden:!!unitCeps[d.name],custom:false})).concat(customUnits.map(x=>({...x,custom:true})));
 const digits=x=>String(x).replace(/\D/g,"");
 function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
